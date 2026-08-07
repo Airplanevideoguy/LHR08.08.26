@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Airplane Video Guy – Heathrow Live Movements</title>
+
+<style>
+:root{
+  --red:rgb(255,0,0);
+  --airnav-bg:#151d1b;
+  --white:#ffffff;
+  --line:rgba(255,255,255,.30);
+
+  /* Slimmer overall lower-third */
+  --overlay-height:110px;
+  --red-bar-height:28px;
+  --logo-width:138px;
+  --sponsor-width:255px;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,
+body{
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:transparent;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+  position:relative;
+}
+
+/* Whole graphic is locked to the literal bottom edge */
+.overlay{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:var(--overlay-height);
+
+  display:grid;
+  grid-template-columns:
+    var(--logo-width)
+    minmax(0,1fr)
+    var(--sponsor-width);
+
+  margin:0;
+  padding:0;
+  background:transparent;
+  color:var(--white);
+}
+
+
+/* LEFT LOGO BLOCK */
+.logo-panel{
+  width:100%;
+  height:var(--overlay-height);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  padding:8px 13px;
+  background:var(--airnav-bg);
+  border-top:1px solid var(--line);
+  border-right:1px solid var(--line);
+  border-bottom:0;
+  overflow:hidden;
+}
+.logo-panel img{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:80px;
+  max-height:88px;
+  margin:0;
+  padding:0;
+  object-fit:contain;
+}
+
+/* CENTRE */
+.main-panel{
+  min-width:0;
+  height:var(--overlay-height);
+
+  display:grid;
+  grid-template-rows:
+    var(--red-bar-height)
+    calc(var(--overlay-height) - var(--red-bar-height));
+
+  margin:0;
+  padding:0;
+
+  background:var(--airnav-bg);
+  overflow:hidden;
+}
+
+/* RED STRIP */
+.red-bar{
+  width:100%;
+  height:var(--red-bar-height);
+
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+
+  gap:12px;
+
+  margin:0;
+  padding:0 14px;
+
+  background:var(--red);
+  color:var(--white);
+
+  overflow:hidden;
+}
+
+
+.live-indicator{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex:0 0 auto;
+  font-size:15px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.4px;
+  white-space:nowrap;
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#ffffff;
+  display:inline-block;
+  animation:livePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes livePulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.35;transform:scale(.78)}
+}
+
+.location-title{
+  min-width:0;
+
+  display:flex;
+  align-items:center;
+  gap:7px;
+
+  font-size:15px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.1px;
+  white-space:nowrap;
+}
+
+.location-pin{
+  width:13px;
+  height:18px;
+  flex:0 0 auto;
+  fill:var(--white);
+}
+
+.socials{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+
+  gap:6px;
+
+  flex:0 0 auto;
+
+  font-size:15px;
+  line-height:1;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.social-icon{
+  display:block;
+  width:17px;
+  height:17px;
+  fill:var(--white);
+}
+
+.social-divider{
+  opacity:.8;
+}
+
+/*
+  AIRNAV VIEWPORT
+
+  The iframe itself is deliberately taller than the visible area.
+  The container clips it at exactly the bottom of the overlay.
+  This removes the spare dark strip beneath the visible AirNav data.
+*/
+.airnav-wrap{
+  position:relative;
+
+  width:100%;
+  height:calc(var(--overlay-height) - var(--red-bar-height));
+
+  margin:0;
+  padding:0;
+
+  overflow:hidden;
+  background:var(--airnav-bg);
+}
+
+.airnav-wrap iframe{
+  position:absolute;
+  top:0;
+  left:0;
+
+  display:block;
+
+  width:100%;
+  height:120px;
+
+  margin:0;
+  padding:0;
+  border:0;
+
+  background:var(--airnav-bg);
+}
+
+/* RIGHT SPONSOR BLOCK */
+.sponsor-panel{
+  width:100%;
+  height:var(--overlay-height);
+
+  margin:0;
+  padding:0;
+
+  background:var(--airnav-bg);
+
+  border-top:1px solid var(--line);
+  border-left:1px solid var(--line);
+  border-bottom:0;
+
+  overflow:hidden;
+}
+
+.rotating-message{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  margin-left:auto;
+  min-width:470px;
+  height:100%;
+  overflow:hidden;
+}
+
+.rotating-message .socials,
+.rotating-message .membership-prompt{
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  transition:opacity .45s ease, transform .45s ease;
+}
+
+.membership-prompt{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  font-size:15px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.15px;
+  opacity:0;
+  pointer-events:none;
+}
+
+.membership-star{
+  font-size:13px;
+  line-height:1;
+}
+
+.rotating-message.show-membership .socials{
+  opacity:0;
+  transform:translateY(-50%) translateX(-8px);
+}
+
+.rotating-message.show-membership .membership-prompt{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+
+
+.support-prompt{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  font-size:13px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.1px;
+  opacity:0;
+  pointer-events:none;
+}
+
+.rotating-message .support-prompt{
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  transition:opacity .45s ease, transform .45s ease;
+}
+
+.rotating-message.show-support .socials,
+.rotating-message.show-support .membership-prompt{
+  opacity:0;
+  transform:translateY(-50%) translateX(-8px);
+}
+
+.rotating-message.show-support .support-prompt{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+
+
+/* FOUR-WAY ROTATING VIEWER MESSAGES */
+.rotating-message{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  margin-left:auto;
+  min-width:470px;
+  height:100%;
+  overflow:hidden;
+}
+
+.rotating-message .socials,
+.rotating-message .membership-prompt,
+.rotating-message .support-prompt,
+.rotating-message .chat-prompt{
+  position:absolute;
+  right:0;
+  top:50%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+  white-space:nowrap;
+  font-size:15px;
+  line-height:1;
+  font-weight:800;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(-50%) translateX(8px);
+  transition:opacity .45s ease, transform .45s ease;
+}
+
+.rotating-message .socials{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+
+.rotating-message.show-membership .socials,
+.rotating-message.show-support .socials,
+.rotating-message.show-chat .socials{
+  opacity:0;
+  transform:translateY(-50%) translateX(-8px);
+}
+
+.rotating-message.show-membership .membership-prompt,
+.rotating-message.show-support .support-prompt,
+.rotating-message.show-chat .chat-prompt{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+
+.rotation-icon{
+  width:18px;
+  height:18px;
+  display:block;
+  fill:#ffffff;
+  flex:0 0 auto;
+}
+
+
+.schedule-prompt,
+.newhere-prompt{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+  font-size:15px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.1px;
+  opacity:0;
+  pointer-events:none;
+}
+
+.rotating-message .schedule-prompt,
+.rotating-message .newhere-prompt{
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%) translateX(8px);
+  transition:opacity .45s ease, transform .45s ease;
+}
+
+.rotating-message.show-schedule .socials,
+.rotating-message.show-schedule .membership-prompt,
+.rotating-message.show-schedule .support-prompt,
+.rotating-message.show-schedule .chat-prompt,
+.rotating-message.show-newhere .socials,
+.rotating-message.show-newhere .membership-prompt,
+.rotating-message.show-newhere .support-prompt,
+.rotating-message.show-newhere .chat-prompt{
+  opacity:0;
+  transform:translateY(-50%) translateX(-8px);
+}
+
+.rotating-message.show-schedule .schedule-prompt,
+.rotating-message.show-newhere .newhere-prompt{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+
+</style>
+</head>
+
+<body>
+<div class="overlay">
+
+  <aside class="logo-panel">
+    <img src="logo.png" alt="Video Guy logo">
+  </aside>
+
+  <main class="main-panel">
+
+    <header class="red-bar">
+
+      <div class="live-indicator" aria-label="Live">
+        <span class="live-dot"></span>
+        <span>LIVE</span>
+      </div>
+
+      <div class="location-title">
+        <svg class="location-pin" viewBox="0 0 24 32" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 8.7 12 20 12 20s12-11.3 12-20C24 5.37 18.63 0 12 0zm0 17.2A5.2 5.2 0 1 1 12 6.8a5.2 5.2 0 0 1 0 10.4z"/>
+        </svg>
+
+        <span>LONDON HEATHROW (LHR) &nbsp;|&nbsp; ARRIVALS AND DEPARTURES ▼</span>
+      </div>
+
+      <div class="rotating-message" id="rotating-message">
+<div class="socials">
+
+        <svg class="social-icon" viewBox="0 0 24 24" aria-label="YouTube">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 16.8V7.2l8.3 4.8-8.3 4.8z"/>
+        </svg>
+
+        <svg class="social-icon" viewBox="0 0 24 24" aria-label="Facebook">
+          <path d="M14 8h3V4.2c-.5-.1-2.2-.2-4.1-.2C9 4 6.3 6.4 6.3 10.8V14H2v4.2h4.3V24h5.2v-5.8H16l.7-4.2h-5.2v-2.8C11.5 10 11.9 8 14 8z"/>
+        </svg>
+
+        <svg class="social-icon" viewBox="0 0 24 24" aria-label="Instagram">
+          <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zM17.8 6.2a1.05 1.05 0 1 1-1.05 1.05A1.05 1.05 0 0 1 17.8 6.2z"/>
+        </svg>
+
+        <span class="social-divider">|</span>
+        <span>@AirplaneVideoGuy</span>
+
+      </div>
+        <div class="membership-prompt">
+          <svg class="rotation-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5z"/>
+          </svg>
+          <span>JOIN THE AVG MEMBERSHIP</span>
+        </div>
+        <div class="support-prompt">
+          <svg class="rotation-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 21h4V9H2v12zm20-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L12.17 0 5.59 6.59C5.22 6.95 5 7.45 5 8v10c0 1.1.9 2 2 2h9c.82 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1z"/>
+          </svg>
+          <span>Support the channel by hitting LIKE and SUBSCRIBE</span>
+        </div>
+        <div class="chat-prompt">
+          <svg class="rotation-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>
+          </svg>
+          <span>Where are you watching from today?</span>
+        </div>
+        <div class="schedule-prompt">
+          <svg class="rotation-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 11.5l8.3-2.2L8.2 3.7 10 3l4.7 5.1 5.6-1.5c.9-.2 1.8.3 2 1.2.2.9-.3 1.8-1.2 2l-5.6 1.5-1.5 6.8-1.8.5-.7-6.3-4.2 1.1-1.7 2.8-1.4.4.4-3.6-2.1-2.9z"/>
+          </svg>
+          <span>Join us LIVE every Tuesday and Thursday</span>
+        </div>
+        <div class="newhere-prompt">
+          <svg class="rotation-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12c2.76 0 5-2.24 5-5S14.76 2 12 2 7 4.24 7 7s2.24 5 5 5zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5z"/>
+          </svg>
+          <span>New here? Say hello in the chat!</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="airnav-wrap">
+      <iframe
+        src="https://www.airnavradar.com/live-widget/EGLL?type=news&arrivals&departures=true&runways=27L,27R,09L,09R&showIcao=true&timing=6&metar=true&metarWind=true"
+        frameborder="0"
+        scrolling="no"
+        marginheight="0"
+        marginwidth="0"
+        allowtransparency="true">
+      </iframe>
+    </section>
+
+  </main>
+
+  <aside class="sponsor-panel" aria-label="Sponsor area"></aside>
+
+</div>
+
+
+<script>
+(function () {
+  const rotatingMessage = document.getElementById("rotating-message");
+  if (!rotatingMessage) return;
+
+  let state = 0;
+
+  function setState(nextState) {
+    rotatingMessage.classList.remove(
+      "show-membership",
+      "show-support",
+      "show-chat",
+      "show-schedule",
+      "show-newhere"
+    );
+
+    if (nextState === 1) {
+      rotatingMessage.classList.add("show-support");
+    } else if (nextState === 2) {
+      rotatingMessage.classList.add("show-membership");
+    } else if (nextState === 3) {
+      rotatingMessage.classList.add("show-chat");
+    } else if (nextState === 4) {
+      rotatingMessage.classList.add("show-schedule");
+    } else if (nextState === 5) {
+      rotatingMessage.classList.add("show-newhere");
+    }
+  }
+
+  setInterval(function () {
+    state = (state + 1) % 6;
+    setState(state);
+  }, 20000);
+})();
+</script>
+
+
+</body>
+</html>
